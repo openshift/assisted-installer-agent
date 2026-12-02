@@ -20,6 +20,7 @@ import (
 const (
 	applianceAgentPrefix = "agent"
 	byIdLocation         = "/dev/disk/by-id"
+	byPathLocation       = "/dev/disk/by-path"
 	ibftBasePath         = "/sys/firmware/ibft"
 	wwnPrefix            = "wwn-"
 )
@@ -103,14 +104,53 @@ func (d *disks) getPath(busPath string, diskName string) string {
 	return ret
 }
 
-func (d *disks) getByPath(busPath string) string {
+func (d *disks) getByPath(busPath, devPath string) string {
 	if busPath != ghwutil.UNKNOWN {
-		path := filepath.Join("/dev/disk/by-path", busPath)
-		_, err := d.dependencies.Stat(path)
-		if err == nil {
+		path := filepath.Join(byPathLocation, busPath)
+		if _, err := d.dependencies.Stat(path); err == nil {
 			return path
 		}
 	}
+
+	// ghw's bus path may be unknown or stale (e.g. udev ID_PATH missing for SATA disks
+	// during discovery) while the by-path symlink exists, so scan for it. OCPBUGS-146735.
+	return d.getByPathFromDevice(devPath)
+}
+
+// getByPathFromDevice scans /dev/disk/by-path for the symlink resolving to devPath.
+func (d *disks) getByPathFromDevice(devPath string) string {
+	if devPath == "" {
+		return ""
+	}
+
+	filesInfo, err := d.dependencies.ReadDir(byPathLocation)
+	if err != nil {
+		logrus.WithError(err).Warnf("Cannot get %s information", byPathLocation)
+		return ""
+	}
+
+	for _, fileInfo := range filesInfo {
+		if fileInfo.Mode()&os.ModeSymlink == 0 {
+			continue
+		}
+
+		byPath := filepath.Join(byPathLocation, fileInfo.Name())
+		resolved, err := d.dependencies.EvalSymlinks(byPath)
+		if err != nil {
+			logrus.WithError(err).Warnf("Cannot resolve by-path symlink [%s] - skipping", byPath)
+			continue
+		}
+
+		resolved, err = d.dependencies.Abs(resolved)
+		if err != nil {
+			continue
+		}
+
+		if resolved == devPath {
+			return byPath
+		}
+	}
+
 	return ""
 }
 
@@ -243,7 +283,7 @@ func (d *disks) getApplianceDisks(blockDisks []*block.Disk) []*models.Disk {
 	return []*models.Disk{
 		{
 			ByID:                    d.getDisksWWNs()[path],
-			ByPath:                  d.getByPath(dmDevice.BusPath),
+			ByPath:                  d.getByPath(dmDevice.BusPath, path),
 			Hctl:                    "",
 			Model:                   "",
 			Name:                    dmDevice.Name,
@@ -471,7 +511,7 @@ func (d *disks) getDisks() []*models.Disk {
 
 		rec := models.Disk{
 			ByID:                    diskPath2diskWWN[path],
-			ByPath:                  d.getBusPath(blockInfo.Disks, diskIndex, disk.BusPath),
+			ByPath:                  d.getBusPath(blockInfo.Disks, diskIndex, disk.BusPath, path),
 			Hctl:                    d.getHctl(disk.Name),
 			Model:                   unknownToEmpty(disk.Model),
 			Name:                    disk.Name,
@@ -513,21 +553,19 @@ func (d *disks) getDisks() []*models.Disk {
 // We reproduce this case by creating a machine using virt-install with the following command which creates a machine
 // with two IDE disks HDD and CDROM and both have the same busType.
 // virt-install --name=master-1 --cdrom=$PATH/cluster-discovery.iso --vcpus=2 --ram=16384 --disk=size="$DISKGIB",pool="$POOL" --os-variant=rhel-unknown --network=bridge=virbr0,model=virtio --graphics=none --noautoconsole
-func (d *disks) getBusPath(disks []*block.Disk, index int, busPath string) string {
-	if busPath == ghwutil.UNKNOWN {
-		return ""
-	}
+func (d *disks) getBusPath(disks []*block.Disk, index int, busPath, devPath string) string {
+	if busPath != ghwutil.UNKNOWN {
+		for i, disk := range disks {
+			if i == index || disk.BusPath != busPath {
+				continue
+			}
 
-	for i, disk := range disks {
-		if i == index || disk.BusPath != busPath {
-			continue
+			// when two disks share the same bus path, we prefer to pretend they have no bus path at all, to avoid confusing between them
+			return ""
 		}
-
-		// when two disks share the same bus path, we prefer to pretend they have no bus path at all, to avoid confusing between them
-		return ""
 	}
 
-	return d.getByPath(busPath)
+	return d.getByPath(busPath, devPath)
 }
 
 // getISCSIHostIPAddress retuns the IP address in use to connect on the iSCSI volume

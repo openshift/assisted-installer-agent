@@ -114,19 +114,35 @@ func (d *disks) getByPath(busPath, devPath string) string {
 
 	// ghw's bus path may be unknown or stale (e.g. udev ID_PATH missing for SATA disks
 	// during discovery) while the by-path symlink exists, so scan for it. OCPBUGS-146735.
-	return d.getByPathFromDevice(devPath)
+	byPaths := d.getByPathFromDevice(devPath)
+	if len(byPaths) > 0 {
+		return byPaths[0]
+	}
+	return ""
 }
 
-// getByPathFromDevice scans /dev/disk/by-path for the symlink resolving to devPath.
-func (d *disks) getByPathFromDevice(devPath string) string {
-	if devPath == "" {
-		return ""
+// getByPathFromDevice returns all by-path symlinks resolving to devPath.
+func (d *disks) getByPathFromDevice(devPath string) []string {
+	return d.getByPathsFromDevices([]string{devPath})[devPath]
+}
+
+// getByPathsFromDevices scans by-path once for all requested device paths.
+func (d *disks) getByPathsFromDevices(devPaths []string) map[string][]string {
+	byPaths := make(map[string][]string)
+	requested := make(map[string]struct{}, len(devPaths))
+	for _, devPath := range devPaths {
+		if devPath != "" {
+			requested[devPath] = struct{}{}
+		}
+	}
+	if len(requested) == 0 {
+		return byPaths
 	}
 
 	filesInfo, err := d.dependencies.ReadDir(byPathLocation)
 	if err != nil {
 		logrus.WithError(err).Warnf("Cannot get %s information", byPathLocation)
-		return ""
+		return byPaths
 	}
 
 	for _, fileInfo := range filesInfo {
@@ -146,12 +162,12 @@ func (d *disks) getByPathFromDevice(devPath string) string {
 			continue
 		}
 
-		if resolved == devPath {
-			return byPath
+		if _, ok := requested[resolved]; ok {
+			byPaths[resolved] = append(byPaths[resolved], byPath)
 		}
 	}
 
-	return ""
+	return byPaths
 }
 
 func (d *disks) getHctl(name string) string {

@@ -745,6 +745,32 @@ var _ = Describe("Disks test", func() {
 		Expect(ret[0].ByID).To(Equal(filepath.Join(devDiskByIdLocation, wwnID)))
 	})
 
+	It("collects every by-path alias for a device", func() {
+		const devPath = "/dev/sdb"
+		aliases := []string{
+			"/dev/disk/by-path/pci-0000:46:00.0-ata-2.0",
+			"/dev/disk/by-path/pci-0000:46:00.0-scsi-0:0:0:0",
+		}
+		entries := make([]os.FileInfo, 0, len(aliases)+1)
+		for _, alias := range aliases {
+			entry := &MockFileInfo{}
+			entry.On("Mode").Return(os.ModeSymlink).Once()
+			entry.On("Name").Return(filepath.Base(alias)).Once()
+			entries = append(entries, entry)
+			dependencies.On("EvalSymlinks", alias).Return("../../sdb", nil).Once()
+		}
+		other := &MockFileInfo{}
+		other.On("Mode").Return(os.ModeSymlink).Once()
+		other.On("Name").Return("pci-0000:46:00.0-ata-1.0").Once()
+		entries = append(entries, other)
+		dependencies.On("EvalSymlinks", "/dev/disk/by-path/pci-0000:46:00.0-ata-1.0").Return("../../sda", nil).Once()
+		dependencies.On("Abs", "../../sdb").Return(devPath, nil).Twice()
+		dependencies.On("Abs", "../../sda").Return("/dev/sda", nil).Once()
+		mockReadDir(dependencies, byPathLocation, "", entries...)
+
+		Expect(newDisks(&config.InventoryConfig{}, dependencies).getByPathFromDevice(devPath)).To(Equal(aliases))
+	})
+
 	It("Fedora 32 NVME", func() {
 		/*
 			# ls -l /sys/block/nvme0n1/device/

@@ -16,11 +16,43 @@ import (
 // the payload back over the limit, including after a full truncation. Callers should treat
 // the limit as a target to reduce payload size, not a hard guarantee.
 func CreateInventoryOutput(inventoryConfig config.InventoryConfig, in *models.Inventory) ([]byte, error) {
+	return createInventoryOutputWithByPaths(inventoryConfig, in, nil)
+}
+
+// Keep by_path as the preferred link and report every alias in by_paths
+// without adding duplicate disk records to the inventory.
+type diskWithByPaths struct {
+	*models.Disk
+	ByPaths []string `json:"by_paths,omitempty"`
+}
+
+type inventoryWithByPaths struct {
+	*models.Inventory
+	Disks []*diskWithByPaths `json:"disks"`
+}
+
+func marshalInventoryWithByPaths(in *models.Inventory, byPaths map[string][]string) ([]byte, error) {
+	if len(byPaths) == 0 {
+		return json.Marshal(in)
+	}
+
+	var disks []*diskWithByPaths
+	for _, disk := range in.Disks {
+		if disk == nil {
+			disks = append(disks, nil)
+			continue
+		}
+		disks = append(disks, &diskWithByPaths{Disk: disk, ByPaths: byPaths[disk.Path]})
+	}
+	return json.Marshal(&inventoryWithByPaths{Inventory: in, Disks: disks})
+}
+
+func createInventoryOutputWithByPaths(inventoryConfig config.InventoryConfig, in *models.Inventory, byPaths map[string][]string) ([]byte, error) {
 	if in == nil {
 		return nil, nil
 	}
 
-	ret, err := json.Marshal(in)
+	ret, err := marshalInventoryWithByPaths(in, byPaths)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal inventory: %w", err)
 	}
@@ -38,7 +70,7 @@ func CreateInventoryOutput(inventoryConfig config.InventoryConfig, in *models.In
 		return nil, fmt.Errorf("failed to truncate inventory: %w", err)
 	}
 
-	ret, err = json.Marshal(partial)
+	ret, err = marshalInventoryWithByPaths(partial, byPaths)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal partially truncated inventory: %w", err)
 	}

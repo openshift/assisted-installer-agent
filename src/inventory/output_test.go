@@ -2,6 +2,7 @@ package inventory
 
 import (
 	"encoding/json"
+	"strings"
 
 	. "github.com/onsi/ginkgo"
 	. "github.com/onsi/gomega"
@@ -40,6 +41,57 @@ func unmarshalInventory(data []byte) *models.Inventory {
 }
 
 var _ = Describe("CreateInventoryOutput", func() {
+	It("reports every by-path alias on one disk record", func() {
+		disk := diskWithEligibility("sdb", true)
+		disk.Path = "/dev/sdb"
+		disk.ByPath = "/dev/disk/by-path/ata-disk"
+		aliases := []string{disk.ByPath, "/dev/disk/by-path/scsi-disk"}
+
+		out, err := createInventoryOutputWithByPaths(config.InventoryConfig{}, inventoryWithDisks(disk), map[string][]string{disk.Path: aliases})
+		Expect(err).NotTo(HaveOccurred())
+		var decoded struct {
+			Disks []struct {
+				ByPath  string   `json:"by_path"`
+				ByPaths []string `json:"by_paths"`
+			} `json:"disks"`
+		}
+		Expect(json.Unmarshal(out, &decoded)).To(Succeed())
+		Expect(decoded.Disks).To(HaveLen(1))
+		Expect(decoded.Disks[0].ByPath).To(Equal(disk.ByPath))
+		Expect(decoded.Disks[0].ByPaths).To(Equal(aliases))
+	})
+
+	It("keeps aliases on disks retained after partial truncation", func() {
+		eligible := diskWithEligibility("sdb", true)
+		eligible.Path = "/dev/sdb"
+		ineligible := diskWithEligibility("sdc", false)
+		ineligible.Path = "/dev/sdc"
+		ineligible.Model = strings.Repeat("x", 1000)
+		in := inventoryWithDisks(eligible, ineligible)
+		aliases := map[string][]string{
+			eligible.Path:   {"/dev/disk/by-path/ata-sdb", "/dev/disk/by-path/scsi-sdb"},
+			ineligible.Path: {"/dev/disk/by-path/ata-sdc"},
+		}
+		full, err := createInventoryOutputWithByPaths(config.InventoryConfig{}, in, aliases)
+		Expect(err).NotTo(HaveOccurred())
+
+		out, err := createInventoryOutputWithByPaths(config.InventoryConfig{OutputMaxSize: len(full) - 1}, in, aliases)
+		Expect(err).NotTo(HaveOccurred())
+		var decoded struct {
+			Disks []struct {
+				Path    string   `json:"path"`
+				ByPaths []string `json:"by_paths"`
+			} `json:"disks"`
+			Truncation *models.InventoryTruncation `json:"truncation"`
+		}
+		Expect(json.Unmarshal(out, &decoded)).To(Succeed())
+		Expect(decoded.Truncation).NotTo(BeNil())
+		Expect(decoded.Truncation.Type).To(Equal(models.InventoryTruncationTypePartial))
+		Expect(decoded.Disks).To(HaveLen(1))
+		Expect(decoded.Disks[0].Path).To(Equal(eligible.Path))
+		Expect(decoded.Disks[0].ByPaths).To(Equal(aliases[eligible.Path]))
+	})
+
 	It("returns nil for nil inventory", func() {
 		out, err := CreateInventoryOutput(config.InventoryConfig{}, nil)
 		Expect(err).NotTo(HaveOccurred())

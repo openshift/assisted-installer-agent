@@ -20,6 +20,7 @@ import (
 const (
 	applianceAgentPrefix = "agent"
 	byIdLocation         = "/dev/disk/by-id"
+	byPathLocation       = "/dev/disk/by-path"
 	ibftBasePath         = "/sys/firmware/ibft"
 	wwnPrefix            = "wwn-"
 )
@@ -104,14 +105,63 @@ func (d *disks) getPath(busPath string, diskName string) string {
 }
 
 func (d *disks) getByPath(busPath string) string {
-	if busPath != ghwutil.UNKNOWN {
-		path := filepath.Join("/dev/disk/by-path", busPath)
-		_, err := d.dependencies.Stat(path)
-		if err == nil {
-			return path
-		}
+	if busPath == ghwutil.UNKNOWN {
+		return ""
+	}
+	path := filepath.Join(byPathLocation, busPath)
+	if _, err := d.dependencies.Stat(path); err == nil {
+		return path
 	}
 	return ""
+}
+
+// getByPathFromDevice returns all by-path symlinks resolving to devPath.
+func (d *disks) getByPathFromDevice(devPath string) []string {
+	return d.getByPathsFromDevices([]string{devPath})[devPath]
+}
+
+// getByPathsFromDevices scans by-path once for all requested device paths.
+func (d *disks) getByPathsFromDevices(devPaths []string) map[string][]string {
+	byPaths := make(map[string][]string)
+	requested := make(map[string]struct{}, len(devPaths))
+	for _, devPath := range devPaths {
+		if devPath != "" {
+			requested[devPath] = struct{}{}
+		}
+	}
+	if len(requested) == 0 {
+		return byPaths
+	}
+
+	filesInfo, err := d.dependencies.ReadDir(byPathLocation)
+	if err != nil {
+		logrus.WithError(err).Warnf("Cannot get %s information", byPathLocation)
+		return byPaths
+	}
+
+	for _, fileInfo := range filesInfo {
+		if fileInfo.Mode()&os.ModeSymlink == 0 {
+			continue
+		}
+
+		byPath := filepath.Join(byPathLocation, fileInfo.Name())
+		resolved, err := d.dependencies.EvalSymlinks(byPath)
+		if err != nil {
+			logrus.WithError(err).Warnf("Cannot resolve by-path symlink [%s] - skipping", byPath)
+			continue
+		}
+
+		resolved, err = d.dependencies.Abs(resolved)
+		if err != nil {
+			continue
+		}
+
+		if _, ok := requested[resolved]; ok {
+			byPaths[resolved] = append(byPaths[resolved], byPath)
+		}
+	}
+
+	return byPaths
 }
 
 func (d *disks) getHctl(name string) string {
@@ -242,9 +292,9 @@ func (d *disks) getApplianceDisks(blockDisks []*block.Disk) []*models.Disk {
 	// Return a disk with some mock data to skip all validations
 	return []*models.Disk{
 		{
-			ByID:                    d.getDisksWWNs()[path],
-			ByPath:                  d.getByPath(dmDevice.BusPath),
-			Hctl:                    "",
+			ByID:    d.getDisksWWNs()[path],
+			ByPath:  d.getByPath(dmDevice.BusPath),
+			Hctl:    "",
 			Model:                   "",
 			Name:                    dmDevice.Name,
 			Path:                    path,
@@ -440,72 +490,87 @@ func (d *disks) getDisks() []*models.Disk {
 	}
 
 	if disks := d.getApplianceDisks(blockInfo.Disks); len(disks) != 0 {
-		return disks
-	}
+		ret = disks
+	} else {
+		diskPath2diskWWN := d.getDisksWWNs()
 
-	diskPath2diskWWN := d.getDisksWWNs()
+		for diskIndex, disk := range blockInfo.Disks {
+			var eligibility models.DiskInstallationEligibility
+			var isInstallationMedia bool
 
-	for diskIndex, disk := range blockInfo.Disks {
-		var eligibility models.DiskInstallationEligibility
-		var isInstallationMedia bool
-
-		// Filter out disks that we don't want to return
-		if !d.shouldReturnDisk(disk) {
-			continue
-		}
-
-		eligibility.NotEligibleReasons, isInstallationMedia = d.checkEligibility(disk)
-		eligibility.Eligible = len(eligibility.NotEligibleReasons) == 0
-
-		// Optical disks should also be considered installation media
-		isInstallationMedia = isInstallationMedia || (disk.DriveType == ghw.DRIVE_TYPE_ODD)
-
-		if !eligibility.Eligible {
-			reasons := strings.Join(eligibility.NotEligibleReasons, ", ")
-			logrus.Infof(
-				"Disk (name %s drive type %v bus path %s vendor %s model %s partitions %s) was found to be ineligible for installation for the following reasons: %s",
-				disk.Name, disk.DriveType.String(), disk.BusPath, disk.Vendor, disk.Model, disk.Partitions, reasons)
-		}
-
-		path := d.getPath(disk.BusPath, disk.Name)
-
-		rec := models.Disk{
-			ByID:                    diskPath2diskWWN[path],
-			ByPath:                  d.getBusPath(blockInfo.Disks, diskIndex, disk.BusPath),
-			Hctl:                    d.getHctl(disk.Name),
-			Model:                   unknownToEmpty(disk.Model),
-			Name:                    disk.Name,
-			Path:                    path,
-			DriveType:               d.getDriveType(disk),
-			Serial:                  unknownToEmpty(disk.SerialNumber),
-			SizeBytes:               int64(disk.SizeBytes), //nolint: gosec
-			Vendor:                  unknownToEmpty(disk.Vendor),
-			Wwn:                     getPureWWN(disk.WWN, diskPath2diskWWN[path]),
-			Bootable:                d.getBootable(path),
-			Removable:               disk.IsRemovable,
-			Smart:                   "", // We no longer collect disk S.M.A.R.T. as it's not used and usually not interesting
-			IsInstallationMedia:     isInstallationMedia,
-			InstallationEligibility: eligibility,
-			HasUUID:                 d.hasUUID(path),
-			Holders:                 d.getHolders(disk.Name),
-		}
-
-		if rec.DriveType == models.DriveTypeISCSI {
-			rec.Iscsi = &models.Iscsi{
-				HostIPAddress: d.getISCSIHostIPAddress(rec.Name),
+			// Filter out disks that we don't want to return
+			if !d.shouldReturnDisk(disk) {
+				continue
 			}
+
+			eligibility.NotEligibleReasons, isInstallationMedia = d.checkEligibility(disk)
+			eligibility.Eligible = len(eligibility.NotEligibleReasons) == 0
+
+			// Optical disks should also be considered installation media
+			isInstallationMedia = isInstallationMedia || (disk.DriveType == ghw.DRIVE_TYPE_ODD)
+
+			if !eligibility.Eligible {
+				reasons := strings.Join(eligibility.NotEligibleReasons, ", ")
+				logrus.Infof(
+					"Disk (name %s drive type %v bus path %s vendor %s model %s partitions %s) was found to be ineligible for installation for the following reasons: %s",
+					disk.Name, disk.DriveType.String(), disk.BusPath, disk.Vendor, disk.Model, disk.Partitions, reasons)
+			}
+
+			path := d.getPath(disk.BusPath, disk.Name)
+
+			rec := models.Disk{
+				ByID:                    diskPath2diskWWN[path],
+				ByPath:                  d.getBusPath(blockInfo.Disks, diskIndex, disk.BusPath),
+				Hctl:                    d.getHctl(disk.Name),
+				Model:                   unknownToEmpty(disk.Model),
+				Name:                    disk.Name,
+				Path:                    path,
+				DriveType:               d.getDriveType(disk),
+				Serial:                  unknownToEmpty(disk.SerialNumber),
+				SizeBytes:               int64(disk.SizeBytes), //nolint: gosec
+				Vendor:                  unknownToEmpty(disk.Vendor),
+				Wwn:                     getPureWWN(disk.WWN, diskPath2diskWWN[path]),
+				Bootable:                d.getBootable(path),
+				Removable:               disk.IsRemovable,
+				Smart:                   "", // We no longer collect disk S.M.A.R.T. as it's not used and usually not interesting
+				IsInstallationMedia:     isInstallationMedia,
+				InstallationEligibility: eligibility,
+				HasUUID:                 d.hasUUID(path),
+				Holders:                 d.getHolders(disk.Name),
+			}
+
+			if rec.DriveType == models.DriveTypeISCSI {
+				rec.Iscsi = &models.Iscsi{
+					HostIPAddress: d.getISCSIHostIPAddress(rec.Name),
+				}
+			}
+
+			rec.ID = rec.Path
+
+			if rec.ByID != "" {
+				rec.ID = rec.ByID
+			} else if rec.ByPath != "" {
+				rec.ID = rec.ByPath
+			}
+
+			ret = append(ret, &rec)
 		}
-
-		rec.ID = rec.Path
-
-		if rec.ByID != "" {
-			rec.ID = rec.ByID
-		} else if rec.ByPath != "" {
-			rec.ID = rec.ByPath
-		}
-
-		ret = append(ret, &rec)
 	}
+
+	// Single scan of /dev/disk/by-path populates ByPaths and fills ByPath for disks whose
+	// ghw bus path was absent or not resolvable via Stat (OCPBUGS-146735).
+	allPaths := make([]string, 0, len(ret))
+	for _, disk := range ret {
+		allPaths = append(allPaths, disk.Path)
+	}
+	byPathsMap := d.getByPathsFromDevices(allPaths)
+	for _, disk := range ret {
+		disk.ByPaths = byPathsMap[disk.Path]
+		if disk.ByPath == "" && len(disk.ByPaths) > 0 {
+			disk.ByPath = disk.ByPaths[0]
+		}
+	}
+
 	return ret
 }
 
@@ -514,17 +579,15 @@ func (d *disks) getDisks() []*models.Disk {
 // with two IDE disks HDD and CDROM and both have the same busType.
 // virt-install --name=master-1 --cdrom=$PATH/cluster-discovery.iso --vcpus=2 --ram=16384 --disk=size="$DISKGIB",pool="$POOL" --os-variant=rhel-unknown --network=bridge=virbr0,model=virtio --graphics=none --noautoconsole
 func (d *disks) getBusPath(disks []*block.Disk, index int, busPath string) string {
-	if busPath == ghwutil.UNKNOWN {
-		return ""
-	}
+	if busPath != ghwutil.UNKNOWN {
+		for i, disk := range disks {
+			if i == index || disk.BusPath != busPath {
+				continue
+			}
 
-	for i, disk := range disks {
-		if i == index || disk.BusPath != busPath {
-			continue
+			// when two disks share the same bus path, we prefer to pretend they have no bus path at all, to avoid confusing between them
+			return ""
 		}
-
-		// when two disks share the same bus path, we prefer to pretend they have no bus path at all, to avoid confusing between them
-		return ""
 	}
 
 	return d.getByPath(busPath)

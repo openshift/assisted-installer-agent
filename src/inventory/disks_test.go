@@ -464,6 +464,7 @@ func prepareDisksTest(dependencies *util.MockIDependencies, numDisks int) (*ghw.
 		blockInfo.Disks = append(blockInfo.Disks, createFakeGHWDisk(i))
 		expectedDisks = append(expectedDisks, createFakeModelDisk(i))
 	}
+	mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases for any disk
 
 	return blockInfo, expectedDisks
 }
@@ -498,6 +499,7 @@ var _ = Describe("Disks test", func() {
 
 		mockReadDir(dependencies, "/dev/disk/by-id", "fetching the by-id disk failed")
 		mockAllForSuccess(dependencies, createSDADisk(), createSDBDisk(), zramDisk, loopDisk, hiddenDisk)
+		mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
 		Expect(ret).Should(HaveLen(2))
@@ -661,6 +663,7 @@ var _ = Describe("Disks test", func() {
 		path := "/dev/xvda"
 		disk := createAWSXenEBSDisk()
 		mockFetchDisks(dependencies, nil, disk)
+		mockReadDir(dependencies, "/dev/disk/by-path", "no by-path directory") // host has no /dev/disk/by-path
 		mockGetPathFromDev(dependencies, disk.Name, "")
 		mockGetHctl(dependencies, disk.Name, "error")
 		mockGetBootable(dependencies, path, true, "")
@@ -690,6 +693,84 @@ var _ = Describe("Disks test", func() {
 				},
 			},
 		}))
+	})
+
+	It("Populates by-path by scanning when ghw cannot determine the bus path (OCPBUGS-146735)", func() {
+		// ghw reports an unknown bus path (e.g. SATA disks with no udev ID_PATH), but the
+		// by-path symlink exists on the host and must still be reported.
+		const (
+			devPath    = "/dev/sdb"
+			byPathDir  = "/dev/disk/by-path"
+			byPathLink = "/dev/disk/by-path/pci-0000:46:00.0-ata-2.0"
+			wwnID      = "wwn-0x5002538f31234567"
+		)
+
+		disk := &ghw.Disk{
+			Name:                   "sdb",
+			SizeBytes:              480103981056,
+			DriveType:              ghw.DRIVE_TYPE_SSD,
+			BusPath:                "unknown", // udev ID_PATH is missing for the SATA disk during discovery
+			Vendor:                 "ATA",
+			Model:                  "SAMSUNG MZ7L3480",
+			SerialNumber:           "S6budgetserial",
+			WWN:                    "0x5002538f31234567",
+			PhysicalBlockSizeBytes: 512,
+			StorageController:      ghw.STORAGE_CONTROLLER_SCSI,
+		}
+
+		mockGetWWNCallForSuccess(dependencies, map[string]string{devPath: wwnID})
+		mockFetchDisks(dependencies, nil, disk)
+		mockGetPathFromDev(dependencies, disk.Name, "")
+		mockGetHctl(dependencies, disk.Name, "error")
+		mockGetBootable(dependencies, devPath, false, "")
+		mockHasUUID(dependencies, devPath, "")
+		mockReadDir(dependencies, fmt.Sprintf("/sys/block/%s/holders", disk.Name), "")
+		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/hidden", disk.Name)).Return([]byte("0\n"), nil)
+
+		// A non-matching entry is listed first to exercise the scan.
+		otherInfo := &MockFileInfo{}
+		otherInfo.On("Mode").Return(os.ModeSymlink).Once()
+		otherInfo.On("Name").Return("pci-0000:46:00.0-ata-1.0").Once()
+		matchInfo := &MockFileInfo{}
+		matchInfo.On("Mode").Return(os.ModeSymlink).Once()
+		matchInfo.On("Name").Return("pci-0000:46:00.0-ata-2.0").Once()
+		mockReadDir(dependencies, byPathDir, "", otherInfo, matchInfo)
+
+		dependencies.On("EvalSymlinks", "/dev/disk/by-path/pci-0000:46:00.0-ata-1.0").Return("../../sda", nil).Once()
+		dependencies.On("Abs", "../../sda").Return("/dev/sda", nil).Once()
+		dependencies.On("EvalSymlinks", byPathLink).Return("../../sdb", nil).Once()
+		dependencies.On("Abs", "../../sdb").Return(devPath, nil).Once()
+
+		ret := GetDisks(&config.InventoryConfig{}, dependencies)
+		Expect(ret).To(HaveLen(1))
+		Expect(ret[0].ByPath).To(Equal(byPathLink))
+		Expect(ret[0].ByID).To(Equal(filepath.Join(devDiskByIdLocation, wwnID)))
+	})
+
+	It("collects every by-path alias for a device", func() {
+		const devPath = "/dev/sdb"
+		aliases := []string{
+			"/dev/disk/by-path/pci-0000:46:00.0-ata-2.0",
+			"/dev/disk/by-path/pci-0000:46:00.0-scsi-0:0:0:0",
+		}
+		entries := make([]os.FileInfo, 0, len(aliases)+1)
+		for _, alias := range aliases {
+			entry := &MockFileInfo{}
+			entry.On("Mode").Return(os.ModeSymlink).Once()
+			entry.On("Name").Return(filepath.Base(alias)).Once()
+			entries = append(entries, entry)
+			dependencies.On("EvalSymlinks", alias).Return("../../sdb", nil).Once()
+		}
+		other := &MockFileInfo{}
+		other.On("Mode").Return(os.ModeSymlink).Once()
+		other.On("Name").Return("pci-0000:46:00.0-ata-1.0").Once()
+		entries = append(entries, other)
+		dependencies.On("EvalSymlinks", "/dev/disk/by-path/pci-0000:46:00.0-ata-1.0").Return("../../sda", nil).Once()
+		dependencies.On("Abs", "../../sdb").Return(devPath, nil).Twice()
+		dependencies.On("Abs", "../../sda").Return("/dev/sda", nil).Once()
+		mockReadDir(dependencies, byPathLocation, "", entries...)
+
+		Expect(newDisks(&config.InventoryConfig{}, dependencies).getByPathFromDevice(devPath)).To(Equal(aliases))
 	})
 
 	It("Fedora 32 NVME", func() {
@@ -730,6 +811,7 @@ var _ = Describe("Disks test", func() {
 		mockNoUUID(dependencies, path)
 		mockReadDir(dependencies, fmt.Sprintf("/sys/block/%s/holders", disk.Name), "")
 		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/hidden", disk.Name)).Return([]byte("0\n"), nil)
+		mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
 		Expect(ret).To(Equal([]*models.Disk{
 			{
@@ -784,6 +866,7 @@ var _ = Describe("Disks test", func() {
 			mockNoUUID(dependencies, path)
 			mockReadDir(dependencies, fmt.Sprintf("/sys/block/%s/holders", disk.Name), "")
 			dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/hidden", disk.Name)).Return([]byte("0\n"), nil)
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 
 			// Mock for iSCSI target directory in iBFT
 			targetMock = MockFileInfo{}
@@ -981,6 +1064,7 @@ var _ = Describe("Disks test", func() {
 		})
 		dependencies.On("ReadDir", "/sys/block/sda/holders").Return(holderInfos, nil).Times(1)
 		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/hidden", disk.Name)).Return([]byte("0\n"), nil)
+		mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
 
@@ -1027,6 +1111,7 @@ var _ = Describe("Disks test", func() {
 		})
 		dependencies.On("ReadDir", "/sys/block/sda/holders").Return(holderInfos, nil).Times(1)
 		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/hidden", disk.Name)).Return([]byte("0\n"), nil)
+		mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
 
@@ -1067,6 +1152,7 @@ var _ = Describe("Disks test", func() {
 		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/dm/name", disk.Name)).Return([]byte(""), nil)
 
 		dependencies.On("ReadFile", "/sys/block/dm-2/dm/uuid").Return([]byte("mpath-36001405961d8b6f55cf48beb0de296b2\n"), nil)
+		mockReadDir(dependencies, "/dev/disk/by-path", "") // no by-path symlink resolves to this device
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
 
 		Expect(ret).To(Equal([]*models.Disk{
@@ -1106,6 +1192,7 @@ var _ = Describe("Disks test", func() {
 		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/dm/name", disk.Name)).Return([]byte(""), nil)
 
 		dependencies.On("ReadFile", "/sys/block/dm-2/dm/uuid").Return([]byte("mpath-36001405961d8b6f55cf48beb0de296b2\n"), nil)
+		mockReadDir(dependencies, "/dev/disk/by-path", "") // no by-path symlink resolves to this device
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
 
 		Expect(ret).To(Equal([]*models.Disk{
@@ -1139,6 +1226,7 @@ var _ = Describe("Disks test", func() {
 		mockGetPathFromDev(dependencies, disk.Name, "").Twice()
 		mockGetWWNCallForSuccess(dependencies, make(map[string]string))
 		mockHasUUID(dependencies, "/dev/dm-0", "")
+		mockReadDir(dependencies, "/dev/disk/by-path", "") // no by-path symlink resolves to this device
 		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/dm/name", disk.Name)).Return([]byte(applianceAgentPrefix), nil)
 
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
@@ -1170,6 +1258,7 @@ var _ = Describe("Disks test", func() {
 		path := "/dev/md-0"
 		disk := createMultipleDevicesDisk()
 		mockFetchDisks(dependencies, nil, disk)
+		mockReadDir(dependencies, "/dev/disk/by-path", "") // no by-path symlink resolves to this device
 		mockGetPathFromDev(dependencies, disk.Name, "")
 		mockGetHctl(dependencies, disk.Name, "error")
 		mockGetBootable(dependencies, path, true, "")
@@ -1216,6 +1305,7 @@ var _ = Describe("Disks test", func() {
 		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/dm/name", disk.Name)).Return([]byte(""), nil)
 
 		dependencies.On("ReadFile", "/sys/block/dm-2/dm/uuid").Return([]byte("LVM-Uq2y4MzaRpGE1XwVHSYDU5VAuHXXOA4gCkn9flYIZlS7UEfwlYPMyzHwx2R6VQoJ2\n"), nil)
+		mockReadDir(dependencies, "/dev/disk/by-path", "") // no by-path symlink resolves to this device
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
 
 		Expect(ret).To(Equal([]*models.Disk{
@@ -1272,6 +1362,7 @@ var _ = Describe("Disks test", func() {
 
 		mockGetWWNCallForSuccess(dependencies, make(map[string]string))
 		mockAllForSuccess(dependencies, dasdaDisk, dasdbDisk, dasdcDisk, dasddDisk, dasdeDisk, dasdfDisk)
+		mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 
 		ret := GetDisks(&config.InventoryConfig{}, dependencies)
 		Expect(ret).Should(HaveLen(6))
@@ -1292,6 +1383,7 @@ var _ = Describe("Disks test", func() {
 		Specify("GetDisk does not affect from failures while fetching the disk WWN - Read dir failed", func() {
 			mockReadDir(dependencies, "/dev/disk/by-id", "fetching the by-id disk failed")
 			mockAllForSuccess(dependencies, createSDADisk(), createSDBDisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(2))
 
@@ -1319,6 +1411,7 @@ var _ = Describe("Disks test", func() {
 			})
 
 			mockAllForSuccess(dependencies, createSDADisk(), createSDBDisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(2))
 
@@ -1350,6 +1443,7 @@ var _ = Describe("Disks test", func() {
 			})
 
 			mockAllForSuccess(dependencies, createSDADisk(), createSDBDisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 
 			Ω(ret).Should(HaveLen(2))
@@ -1369,6 +1463,7 @@ var _ = Describe("Disks test", func() {
 			byidmapping["path"] = "id"
 			mockGetWWNCallForSuccess(dependencies, byidmapping)
 			mockAllForSuccess(dependencies, createSDADisk(), createSDBDisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(2))
 
@@ -1380,6 +1475,7 @@ var _ = Describe("Disks test", func() {
 		It("Should have the by-id information", func() {
 			mockGetWWNCallForSuccess(dependencies, createWWNResults())
 			mockAllForSuccess(dependencies, createSDADisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(1))
 			disk := ret[0]
@@ -1391,6 +1487,7 @@ var _ = Describe("Disks test", func() {
 			delete(results, sdbPath)
 			mockGetWWNCallForSuccess(dependencies, results)
 			mockAllForSuccess(dependencies, createSDADisk(), createSDBDisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(2))
 
@@ -1406,6 +1503,7 @@ var _ = Describe("Disks test", func() {
 		It("Should have the by-id information for all the disks", func() {
 			mockGetWWNCallForSuccess(dependencies, createWWNResults())
 			mockAllForSuccess(dependencies, createSDADisk(), createSDBDisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(2))
 
@@ -1424,6 +1522,7 @@ var _ = Describe("Disks test", func() {
 			byidmapping["/dev/nvme0n1"] = nvmeById
 			mockGetWWNCallForSuccess(dependencies, byidmapping)
 			mockAllForSuccess(dependencies, createNVMEDisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(1))
 			disk := ret[0]
@@ -1433,6 +1532,7 @@ var _ = Describe("Disks test", func() {
 		It("All the other fields are the same", func() {
 			mockGetWWNCallForSuccess(dependencies, createWWNResults())
 			mockAllForSuccess(dependencies, createSDADisk(), createSDBDisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(2))
 			Expect(ret).Should(ConsistOf(createExpectedSDAModelDisk(), createExpectedSDBModelDisk()))
@@ -1443,6 +1543,7 @@ var _ = Describe("Disks test", func() {
 			sdaDisk := createSDADisk()
 			mockAllForSuccess(dependencies, sdaDisk)
 			remockGetByPath(dependencies, sdaDisk.BusPath, "Error")
+			mockReadDir(dependencies, "/dev/disk/by-path", "") // fallback scan finds no matching symlink
 
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(1))
@@ -1451,9 +1552,37 @@ var _ = Describe("Disks test", func() {
 			Ω(disk.ID).Should(Equal(disk.Path))
 		})
 
+		It("falls back to scanning by-path when stat fails for a known ghw bus path", func() {
+			// ghw reports a valid (non-UNKNOWN) bus path, but the symlink at that exact
+			// path does not exist. The fallback scan discovers an alternative link.
+			// This exercises the new behavior introduced in OCPBUGS-146735.
+			const (
+				devPath      = "/dev/sda"
+				fallbackLink = "/dev/disk/by-path/pci-0000:02:00.0-ata-1.0"
+			)
+			mockGetWWNCallForSuccess(dependencies, make(map[string]string))
+			sdaDisk := createSDADisk()
+			mockAllForSuccess(dependencies, sdaDisk)
+			remockGetByPath(dependencies, sdaDisk.BusPath, "Error")
+
+			fi := &MockFileInfo{}
+			fi.On("Mode").Return(os.ModeSymlink).Once()
+			fi.On("Name").Return(filepath.Base(fallbackLink)).Once()
+			mockReadDir(dependencies, "/dev/disk/by-path", "", fi)
+			dependencies.On("EvalSymlinks", fallbackLink).Return("../../sda", nil).Once()
+			dependencies.On("Abs", "../../sda").Return(devPath, nil).Once()
+
+			ret := GetDisks(&config.InventoryConfig{}, dependencies)
+			Ω(ret).Should(HaveLen(1))
+			Ω(ret[0].ByPath).Should(Equal(fallbackLink))
+			Ω(ret[0].ByID).Should(BeEmpty())
+			Ω(ret[0].ID).Should(Equal(fallbackLink))
+		})
+
 		It("Id equals to the disk by-path field", func() {
 			mockGetWWNCallForSuccess(dependencies, make(map[string]string))
 			mockAllForSuccess(dependencies, createSDADisk())
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(1))
 			disk := ret[0]
@@ -1470,6 +1599,7 @@ var _ = Describe("Disks test", func() {
 			path := fmt.Sprintf("/dev/disk/by-path/%s", sda.BusPath)
 			util.DeleteExpectedMethod(&dependencies.Mock, "Stat", path)
 			util.DeleteExpectedMethod(&dependencies.Mock, "Stat", path)
+			mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 			ret := GetDisks(&config.InventoryConfig{}, dependencies)
 			Ω(ret).Should(HaveLen(2))
 			disk := ret[0]
@@ -1503,6 +1633,7 @@ var _ = Describe("Disks test", func() {
 			},
 		}
 		mockAllForSuccess(dependencies, disk)
+		mockReadDir(dependencies, byPathLocation, "") // batch scan finds no aliases
 		disks := GetDisks(&config.InventoryConfig{}, dependencies)
 		Expect(disks).To(HaveLen(1))
 		Expect(disks[0].InstallationEligibility.Eligible).To(BeFalse())

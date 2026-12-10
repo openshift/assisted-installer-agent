@@ -14,6 +14,10 @@ import (
 
 func ReadInventory(inventoryConfig *config.InventoryConfig, c *Options) *models.Inventory {
 	d := util.NewDependencies(&inventoryConfig.DryRunConfig, c.GhwChrootRoot)
+	return readInventoryWithDependencies(inventoryConfig, d)
+}
+
+func readInventoryWithDependencies(inventoryConfig *config.InventoryConfig, d util.IDependencies) *models.Inventory {
 	ret := models.Inventory{
 		BmcAddress:   GetBmcAddress(inventoryConfig, d),
 		BmcV6address: GetBmcV6Address(inventoryConfig, d),
@@ -33,7 +37,8 @@ func ReadInventory(inventoryConfig *config.InventoryConfig, c *Options) *models.
 }
 
 func CreateInventoryInfo(inventoryConfig *config.InventoryConfig) []byte {
-	in := ReadInventory(inventoryConfig, &Options{GhwChrootRoot: "/host"})
+	d := util.NewDependencies(&inventoryConfig.DryRunConfig, "/host")
+	in := readInventoryWithDependencies(inventoryConfig, d)
 
 	if inventoryConfig.DryRunEnabled {
 		applyDryRunConfig(inventoryConfig, in)

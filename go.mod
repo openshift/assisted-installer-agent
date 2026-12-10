@@ -21,7 +21,7 @@ require (
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/onsi/ginkgo v1.16.5
 	github.com/onsi/gomega v1.35.1
-	github.com/openshift/assisted-service v1.0.10-0.20260722223301-f50c5b20c7e1
+	github.com/openshift/assisted-service v1.0.10-0.20261210102244-0ff41b0e8229
 	github.com/openshift/assisted-service/client v0.0.0
 	github.com/openshift/assisted-service/models v0.0.0
 	github.com/openshift/baremetal-runtimecfg v0.0.0-20220211165258-fe92b9507bec
@@ -196,10 +196,10 @@ replace (
 	github.com/metal3-io/baremetal-operator/apis => github.com/openshift/baremetal-operator/apis v0.0.0-20260123083846-066225b39a39
 	github.com/metal3-io/baremetal-operator/pkg/hardwareutils => github.com/openshift/baremetal-operator/pkg/hardwareutils v0.0.0-20260123083846-066225b39a39
 	github.com/opencontainers/runc => github.com/opencontainers/runc v1.1.12
-	github.com/openshift/assisted-service => github.com/openshift/assisted-service v0.0.0-20260722223301-f50c5b20c7e1
-	github.com/openshift/assisted-service/api => github.com/openshift/assisted-service/api v0.0.0-20260722223301-f50c5b20c7e1
-	github.com/openshift/assisted-service/client => github.com/openshift/assisted-service/client v0.0.0-20260722223301-f50c5b20c7e1
-	github.com/openshift/assisted-service/models => github.com/openshift/assisted-service/models v0.0.0-20260722223301-f50c5b20c7e1
+	github.com/openshift/assisted-service => github.com/openshift/assisted-service v0.0.0-20261210102244-0ff41b0e8229
+	github.com/openshift/assisted-service/api => github.com/openshift/assisted-service/api v0.0.0-20261210102244-0ff41b0e8229
+	github.com/openshift/assisted-service/client => github.com/openshift/assisted-service/client v0.0.0-20261210102244-0ff41b0e8229
+	github.com/openshift/assisted-service/models => github.com/openshift/assisted-service/models v0.0.0-20261210102244-0ff41b0e8229
 	sigs.k8s.io/cluster-api-provider-aws => github.com/openshift/cluster-api-provider-aws v0.2.1-0.20201022175424-d30c7a274820
 	sigs.k8s.io/cluster-api-provider-azure => github.com/openshift/cluster-api-provider-azure v0.1.0-alpha.3.0.20201016155852-4090a6970205
 )

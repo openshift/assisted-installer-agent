@@ -235,13 +235,13 @@ arches:
     name: podman
     evr: 6:5.8.5-5.el9_9
     sourcerpm: podman-5.8.5-5.el9_9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/appstream/os/Packages/p/python-unversioned-command-3.9.25-16.el9_9.noarch.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/appstream/os/Packages/p/python-unversioned-command-3.9.25-17.el9_9.1.noarch.rpm
     repoid: rhel-9-for-aarch64-appstream-rpms
-    size: 13937
-    checksum: sha256:6830123da868e2da4e174d25f3e50c2cb39631bff63ffa72a892025e58435c17
+    size: 14338
+    checksum: sha256:1145e294be964b2508ebde41d6fb81648fa3d02735abb9928bc2b67b0a5f6183
     name: python-unversioned-command
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/appstream/os/Packages/r/rpm-plugin-systemd-inhibit-4.16.1.3-40.el9.aarch64.rpm
     repoid: rhel-9-for-aarch64-appstream-rpms
     size: 15595
@@ -753,13 +753,13 @@ arches:
     name: psmisc
     evr: 23.4-3.el9
     sourcerpm: psmisc-23.4-3.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/p/python3-3.9.25-16.el9_9.aarch64.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/p/python3-3.9.25-17.el9_9.1.aarch64.rpm
     repoid: rhel-9-for-aarch64-baseos-rpms
-    size: 31279
-    checksum: sha256:8380dbaebac08b7fea24a473600962ff985b0d020aded4fc6c64cd497481e06f
+    size: 31686
+    checksum: sha256:54936f69c9147d6b093acda0282b0ed2ffef9dba4ca579cbe5f27c9501950082
     name: python3
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/p/python3-dnf-4.14.0-37.el9.noarch.rpm
     repoid: rhel-9-for-aarch64-baseos-rpms
     size: 487120
@@ -795,13 +795,13 @@ arches:
     name: python3-libdnf
     evr: 0.69.0-18.el9
     sourcerpm: libdnf-0.69.0-18.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/p/python3-libs-3.9.25-16.el9_9.aarch64.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/p/python3-libs-3.9.25-17.el9_9.1.aarch64.rpm
     repoid: rhel-9-for-aarch64-baseos-rpms
-    size: 8474514
-    checksum: sha256:e4cab3ea79e1f710b1442da1350c395574aa1d4113a44136f33ceb1a1996cf96
+    size: 8473724
+    checksum: sha256:32f1d98be79ececccb2f9cbf1b7d3e141bf14ab7f4b4a0e1b789ce37f0470488
     name: python3-libs
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/p/python3-pip-wheel-21.3.1-2.el9_8.noarch.rpm
     repoid: rhel-9-for-aarch64-baseos-rpms
     size: 1198443
@@ -837,20 +837,20 @@ arches:
     name: rpm-sign-libs
     evr: 4.16.1.3-40.el9
     sourcerpm: rpm-4.16.1.3-40.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/s/sg3_utils-1.47-12.el9.aarch64.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/s/sg3_utils-1.47-12.el9_9.1.aarch64.rpm
     repoid: rhel-9-for-aarch64-baseos-rpms
-    size: 1017919
-    checksum: sha256:ddcc84e68681f0475d9553b203573f56c2658b07a084cf663f26a97f5e95e20d
+    size: 1019532
+    checksum: sha256:6f103bfa3610e4eaddb030307cb6e5a74779eba6865c4f19952051951c03ec93
     name: sg3_utils
-    evr: 1.47-12.el9
-    sourcerpm: sg3_utils-1.47-12.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/s/sg3_utils-libs-1.47-12.el9.aarch64.rpm
+    evr: 1.47-12.el9_9.1
+    sourcerpm: sg3_utils-1.47-12.el9_9.1.src.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/s/sg3_utils-libs-1.47-12.el9_9.1.aarch64.rpm
     repoid: rhel-9-for-aarch64-baseos-rpms
-    size: 105895
-    checksum: sha256:59ff7c71b2a1aab728576231c7e3640ab96c58a4511f64f9e6fccc8cb669516e
+    size: 107346
+    checksum: sha256:800f69315f8111abbf6ad96ff5981e76f92f49e0843987301e65b95275fd1bbd
     name: sg3_utils-libs
-    evr: 1.47-12.el9
-    sourcerpm: sg3_utils-1.47-12.el9.src.rpm
+    evr: 1.47-12.el9_9.1
+    sourcerpm: sg3_utils-1.47-12.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/aarch64/baseos/os/Packages/s/shadow-utils-subid-4.9-17.el9.aarch64.rpm
     repoid: rhel-9-for-aarch64-baseos-rpms
     size: 91845
@@ -1177,13 +1177,13 @@ arches:
     name: podman
     evr: 6:5.8.5-5.el9_9
     sourcerpm: podman-5.8.5-5.el9_9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/appstream/os/Packages/p/python-unversioned-command-3.9.25-16.el9_9.noarch.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/appstream/os/Packages/p/python-unversioned-command-3.9.25-17.el9_9.1.noarch.rpm
     repoid: rhel-9-for-ppc64le-appstream-rpms
-    size: 13937
-    checksum: sha256:6830123da868e2da4e174d25f3e50c2cb39631bff63ffa72a892025e58435c17
+    size: 14338
+    checksum: sha256:1145e294be964b2508ebde41d6fb81648fa3d02735abb9928bc2b67b0a5f6183
     name: python-unversioned-command
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/appstream/os/Packages/r/rpm-plugin-systemd-inhibit-4.16.1.3-40.el9.ppc64le.rpm
     repoid: rhel-9-for-ppc64le-appstream-rpms
     size: 15625
@@ -1709,13 +1709,13 @@ arches:
     name: psmisc
     evr: 23.4-3.el9
     sourcerpm: psmisc-23.4-3.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/p/python3-3.9.25-16.el9_9.ppc64le.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/p/python3-3.9.25-17.el9_9.1.ppc64le.rpm
     repoid: rhel-9-for-ppc64le-baseos-rpms
-    size: 31332
-    checksum: sha256:65a16ed5557a7026dd6a054237f629f6938e2089db6259c98b815ab8c6a757df
+    size: 31739
+    checksum: sha256:bd3d3336218db80af364e686688d6935fbc0c767912419c1d6401ab11250a42e
     name: python3
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/p/python3-dnf-4.14.0-37.el9.noarch.rpm
     repoid: rhel-9-for-ppc64le-baseos-rpms
     size: 487120
@@ -1751,13 +1751,13 @@ arches:
     name: python3-libdnf
     evr: 0.69.0-18.el9
     sourcerpm: libdnf-0.69.0-18.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/p/python3-libs-3.9.25-16.el9_9.ppc64le.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/p/python3-libs-3.9.25-17.el9_9.1.ppc64le.rpm
     repoid: rhel-9-for-ppc64le-baseos-rpms
-    size: 8449736
-    checksum: sha256:d04022bbcfb8a4b5fec6a80ddd2a180cf16f438e3c049d54b893a9bbc333523d
+    size: 8446219
+    checksum: sha256:3ec29dcf3f1045c972efa41555f330fe86468242e1e0a48f142dd0b9edfcf1ba
     name: python3-libs
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/p/python3-pip-wheel-21.3.1-2.el9_8.noarch.rpm
     repoid: rhel-9-for-ppc64le-baseos-rpms
     size: 1198443
@@ -1793,20 +1793,20 @@ arches:
     name: rpm-sign-libs
     evr: 4.16.1.3-40.el9
     sourcerpm: rpm-4.16.1.3-40.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/s/sg3_utils-1.47-12.el9.ppc64le.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/s/sg3_utils-1.47-12.el9_9.1.ppc64le.rpm
     repoid: rhel-9-for-ppc64le-baseos-rpms
-    size: 1059489
-    checksum: sha256:e015ad2dfb5af413b282fe151dc0a1f41439c5957a1f73a0fa4cd21715cce454
+    size: 1059868
+    checksum: sha256:c7e55b1ad72f15b188d03c8492a78852392684e24f1e6066b6ef28624289a201
     name: sg3_utils
-    evr: 1.47-12.el9
-    sourcerpm: sg3_utils-1.47-12.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/s/sg3_utils-libs-1.47-12.el9.ppc64le.rpm
+    evr: 1.47-12.el9_9.1
+    sourcerpm: sg3_utils-1.47-12.el9_9.1.src.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/s/sg3_utils-libs-1.47-12.el9_9.1.ppc64le.rpm
     repoid: rhel-9-for-ppc64le-baseos-rpms
-    size: 114578
-    checksum: sha256:f3bb37b0123109e8d652990c7d800f181ec0224401cd96b88a08d8974a7e4862
+    size: 114726
+    checksum: sha256:0d95aadbc9f69caf2c977c2a6aa5857de329a2fda669b979f56fe5dfa3951730
     name: sg3_utils-libs
-    evr: 1.47-12.el9
-    sourcerpm: sg3_utils-1.47-12.el9.src.rpm
+    evr: 1.47-12.el9_9.1
+    sourcerpm: sg3_utils-1.47-12.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/ppc64le/baseos/os/Packages/s/shadow-utils-subid-4.9-17.el9.ppc64le.rpm
     repoid: rhel-9-for-ppc64le-baseos-rpms
     size: 103863
@@ -2105,13 +2105,13 @@ arches:
     name: podman
     evr: 6:5.8.5-5.el9_9
     sourcerpm: podman-5.8.5-5.el9_9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/appstream/os/Packages/p/python-unversioned-command-3.9.25-16.el9_9.noarch.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/appstream/os/Packages/p/python-unversioned-command-3.9.25-17.el9_9.1.noarch.rpm
     repoid: rhel-9-for-s390x-appstream-rpms
-    size: 13937
-    checksum: sha256:6830123da868e2da4e174d25f3e50c2cb39631bff63ffa72a892025e58435c17
+    size: 14338
+    checksum: sha256:1145e294be964b2508ebde41d6fb81648fa3d02735abb9928bc2b67b0a5f6183
     name: python-unversioned-command
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/appstream/os/Packages/r/rpm-plugin-systemd-inhibit-4.16.1.3-40.el9.s390x.rpm
     repoid: rhel-9-for-s390x-appstream-rpms
     size: 15436
@@ -2609,13 +2609,13 @@ arches:
     name: psmisc
     evr: 23.4-3.el9
     sourcerpm: psmisc-23.4-3.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/p/python3-3.9.25-16.el9_9.s390x.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/p/python3-3.9.25-17.el9_9.1.s390x.rpm
     repoid: rhel-9-for-s390x-baseos-rpms
-    size: 31148
-    checksum: sha256:d621dbd7e41a7e9288faa52ab3a60b6bf82348623d4a8707166881b15f344a56
+    size: 31543
+    checksum: sha256:346f1dd9059e11fefb855a5009ca150c181dce171597b7bd6cbac0e725da98ef
     name: python3
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/p/python3-dnf-4.14.0-37.el9.noarch.rpm
     repoid: rhel-9-for-s390x-baseos-rpms
     size: 487120
@@ -2651,13 +2651,13 @@ arches:
     name: python3-libdnf
     evr: 0.69.0-18.el9
     sourcerpm: libdnf-0.69.0-18.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/p/python3-libs-3.9.25-16.el9_9.s390x.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/p/python3-libs-3.9.25-17.el9_9.1.s390x.rpm
     repoid: rhel-9-for-s390x-baseos-rpms
-    size: 8317148
-    checksum: sha256:e2aae5dcafc319e3ff73c594ca8649be31372adf43c9358050a176f889ba5cc0
+    size: 8316181
+    checksum: sha256:f15c9abc6e743d703d49b7742bf4eaea6766b3245d01fd1d1f5f8fcf47217267
     name: python3-libs
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/p/python3-pip-wheel-21.3.1-2.el9_8.noarch.rpm
     repoid: rhel-9-for-s390x-baseos-rpms
     size: 1198443
@@ -2693,20 +2693,20 @@ arches:
     name: rpm-sign-libs
     evr: 4.16.1.3-40.el9
     sourcerpm: rpm-4.16.1.3-40.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/s/sg3_utils-1.47-12.el9.s390x.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/s/sg3_utils-1.47-12.el9_9.1.s390x.rpm
     repoid: rhel-9-for-s390x-baseos-rpms
-    size: 1003316
-    checksum: sha256:77cc240a564b1c6fdda6ca447c2544ea7106ab93e1cd73858d583ed0db4144ca
+    size: 1004905
+    checksum: sha256:e34abf92cd3fb3ccd8eabd07b22a6a3199004127249bfc2dd16b87f8b602b947
     name: sg3_utils
-    evr: 1.47-12.el9
-    sourcerpm: sg3_utils-1.47-12.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/s/sg3_utils-libs-1.47-12.el9.s390x.rpm
+    evr: 1.47-12.el9_9.1
+    sourcerpm: sg3_utils-1.47-12.el9_9.1.src.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/s/sg3_utils-libs-1.47-12.el9_9.1.s390x.rpm
     repoid: rhel-9-for-s390x-baseos-rpms
-    size: 104281
-    checksum: sha256:87a63bb9a407d01c561b595732c71534c8e0bc283e54245d17581e2814f4e951
+    size: 105625
+    checksum: sha256:a86a2ca555670897526a2622ba5f37bffe9043b7bfdb7d5aaae14a629f4c9f51
     name: sg3_utils-libs
-    evr: 1.47-12.el9
-    sourcerpm: sg3_utils-1.47-12.el9.src.rpm
+    evr: 1.47-12.el9_9.1
+    sourcerpm: sg3_utils-1.47-12.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/s390x/baseos/os/Packages/s/shadow-utils-subid-4.9-17.el9.s390x.rpm
     repoid: rhel-9-for-s390x-baseos-rpms
     size: 91910
@@ -3005,13 +3005,13 @@ arches:
     name: podman
     evr: 6:5.8.5-5.el9_9
     sourcerpm: podman-5.8.5-5.el9_9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/appstream/os/Packages/p/python-unversioned-command-3.9.25-16.el9_9.noarch.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/appstream/os/Packages/p/python-unversioned-command-3.9.25-17.el9_9.1.noarch.rpm
     repoid: rhel-9-for-x86_64-appstream-rpms
-    size: 13937
-    checksum: sha256:6830123da868e2da4e174d25f3e50c2cb39631bff63ffa72a892025e58435c17
+    size: 14338
+    checksum: sha256:1145e294be964b2508ebde41d6fb81648fa3d02735abb9928bc2b67b0a5f6183
     name: python-unversioned-command
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/appstream/os/Packages/r/rpm-plugin-systemd-inhibit-4.16.1.3-40.el9.x86_64.rpm
     repoid: rhel-9-for-x86_64-appstream-rpms
     size: 15696
@@ -3530,13 +3530,13 @@ arches:
     name: psmisc
     evr: 23.4-3.el9
     sourcerpm: psmisc-23.4-3.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/p/python3-3.9.25-16.el9_9.x86_64.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/p/python3-3.9.25-17.el9_9.1.x86_64.rpm
     repoid: rhel-9-for-x86_64-baseos-rpms
-    size: 31347
-    checksum: sha256:ef45bf98a25e181a7a5b0da10b8b43aced0abcd6329a017c604d3827a5d4c46d
+    size: 31765
+    checksum: sha256:0bd5ab9de666cd6c3d5e46d8c740964c9b70a40259ff321e260cbf766bca30bd
     name: python3
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/p/python3-dnf-4.14.0-37.el9.noarch.rpm
     repoid: rhel-9-for-x86_64-baseos-rpms
     size: 487120
@@ -3572,13 +3572,13 @@ arches:
     name: python3-libdnf
     evr: 0.69.0-18.el9
     sourcerpm: libdnf-0.69.0-18.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/p/python3-libs-3.9.25-16.el9_9.x86_64.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/p/python3-libs-3.9.25-17.el9_9.1.x86_64.rpm
     repoid: rhel-9-for-x86_64-baseos-rpms
-    size: 8486537
-    checksum: sha256:e188dc5b47d14a71ac8a495560ddd5ca51a748cf357ccfa773e26ea5159a3117
+    size: 8486820
+    checksum: sha256:8460bdfbb06d2717a6a79bce0c00a12acb4fcff9fdedb8116b48acc5c9ee882f
     name: python3-libs
-    evr: 3.9.25-16.el9_9
-    sourcerpm: python3.9-3.9.25-16.el9_9.src.rpm
+    evr: 3.9.25-17.el9_9.1
+    sourcerpm: python3.9-3.9.25-17.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/p/python3-pip-wheel-21.3.1-2.el9_8.noarch.rpm
     repoid: rhel-9-for-x86_64-baseos-rpms
     size: 1198443
@@ -3614,20 +3614,20 @@ arches:
     name: rpm-sign-libs
     evr: 4.16.1.3-40.el9
     sourcerpm: rpm-4.16.1.3-40.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/s/sg3_utils-1.47-12.el9.x86_64.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/s/sg3_utils-1.47-12.el9_9.1.x86_64.rpm
     repoid: rhel-9-for-x86_64-baseos-rpms
-    size: 1030209
-    checksum: sha256:92c1db292a07ec042c0b190f0d3fd30e5534f401f93e9c24749b0c9287f374f0
+    size: 1033295
+    checksum: sha256:7ccf4820974d68032363f661cba9866f8c9753b6fad35c838c6c3bbf29823a5c
     name: sg3_utils
-    evr: 1.47-12.el9
-    sourcerpm: sg3_utils-1.47-12.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/s/sg3_utils-libs-1.47-12.el9.x86_64.rpm
+    evr: 1.47-12.el9_9.1
+    sourcerpm: sg3_utils-1.47-12.el9_9.1.src.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/s/sg3_utils-libs-1.47-12.el9_9.1.x86_64.rpm
     repoid: rhel-9-for-x86_64-baseos-rpms
-    size: 110052
-    checksum: sha256:4f1047db5dce35459aade581a45329a5b8ed15848a19a1567da02f4c1a1fd3c7
+    size: 110257
+    checksum: sha256:8a6c114eba8bd57e6888a9a1f5844b5086f480dc6dd8dfe91a2d42fa55781259
     name: sg3_utils-libs
-    evr: 1.47-12.el9
-    sourcerpm: sg3_utils-1.47-12.el9.src.rpm
+    evr: 1.47-12.el9_9.1
+    sourcerpm: sg3_utils-1.47-12.el9_9.1.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/baseos/os/Packages/s/shadow-utils-subid-4.9-17.el9.x86_64.rpm
     repoid: rhel-9-for-x86_64-baseos-rpms
     size: 93258

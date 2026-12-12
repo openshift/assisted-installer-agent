@@ -578,20 +578,20 @@ arches:
     name: selinux-policy-targeted
     evr: 3.14.3-139.el8_10.2
     sourcerpm: selinux-policy-3.14.3-139.el8_10.2.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/aarch64/baseos/os/Packages/s/sg3_utils-1.44-6.el8_10.1.aarch64.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/aarch64/baseos/os/Packages/s/sg3_utils-1.44-6.el8_10.2.aarch64.rpm
     repoid: rhel-8-for-aarch64-baseos-rpms
-    size: 925352
-    checksum: sha256:d3988adb11312b1070632fc4f3dff979df88faa4009e718fa629f0824126d614
+    size: 925000
+    checksum: sha256:727f988aee25ad684f5b8547ad35b5849ee298efef7230a0ce9ede9167090abf
     name: sg3_utils
-    evr: 1.44-6.el8_10.1
-    sourcerpm: sg3_utils-1.44-6.el8_10.1.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/aarch64/baseos/os/Packages/s/sg3_utils-libs-1.44-6.el8_10.1.aarch64.rpm
+    evr: 1.44-6.el8_10.2
+    sourcerpm: sg3_utils-1.44-6.el8_10.2.src.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/aarch64/baseos/os/Packages/s/sg3_utils-libs-1.44-6.el8_10.2.aarch64.rpm
     repoid: rhel-8-for-aarch64-baseos-rpms
-    size: 94524
-    checksum: sha256:925ae946790eaa6213fedbd97fc8cc7884559c7110f2cffac54a0d6faeba42c2
+    size: 94736
+    checksum: sha256:705fa5bc069d06fc49286041b77488e80f997638f4b75c8d364c9e2bc171cade
     name: sg3_utils-libs
-    evr: 1.44-6.el8_10.1
-    sourcerpm: sg3_utils-1.44-6.el8_10.1.src.rpm
+    evr: 1.44-6.el8_10.2
+    sourcerpm: sg3_utils-1.44-6.el8_10.2.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel8/8/aarch64/baseos/os/Packages/s/shadow-utils-subid-4.6-23.el8_10.aarch64.rpm
     repoid: rhel-8-for-aarch64-baseos-rpms
     size: 111036
@@ -608,10 +608,10 @@ arches:
     sourcerpm: timedatex-0.5-3.el8.src.rpm
   source: []
   module_metadata:
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/aarch64/appstream/os/repodata/a2def865dc87d415319b2a6ccee8b65ba2d533a6ef1326bc7d5b59c33a9fe302-modules.yaml.gz
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/aarch64/appstream/os/repodata/665371351f464d625943d8666009ce59a6e7edef8d435ff52774831a350f33f0-modules.yaml.gz
     repoid: rhel-8-for-aarch64-appstream-rpms
-    size: 873176
-    checksum: sha256:a2def865dc87d415319b2a6ccee8b65ba2d533a6ef1326bc7d5b59c33a9fe302
+    size: 883144
+    checksum: sha256:665371351f464d625943d8666009ce59a6e7edef8d435ff52774831a350f33f0
 - arch: ppc64le
   packages:
   - url: https://cdn.redhat.com/content/dist/rhel8/8/ppc64le/appstream/os/Packages/b/boost-atomic-1.66.0-13.el8.ppc64le.rpm
@@ -1188,20 +1188,20 @@ arches:
     name: selinux-policy-targeted
     evr: 3.14.3-139.el8_10.2
     sourcerpm: selinux-policy-3.14.3-139.el8_10.2.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/ppc64le/baseos/os/Packages/s/sg3_utils-1.44-6.el8_10.1.ppc64le.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/ppc64le/baseos/os/Packages/s/sg3_utils-1.44-6.el8_10.2.ppc64le.rpm
     repoid: rhel-8-for-ppc64le-baseos-rpms
-    size: 966808
-    checksum: sha256:3a7ac3b6fdaad469cb040592ba9e8e9e1285c96bb54cb02dfa8b9c66098a8595
+    size: 967708
+    checksum: sha256:7be98d3df21a056900686bff7dc388118a3d662de94bb46d8cdaefe81ab13075
     name: sg3_utils
-    evr: 1.44-6.el8_10.1
-    sourcerpm: sg3_utils-1.44-6.el8_10.1.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/ppc64le/baseos/os/Packages/s/sg3_utils-libs-1.44-6.el8_10.1.ppc64le.rpm
+    evr: 1.44-6.el8_10.2
+    sourcerpm: sg3_utils-1.44-6.el8_10.2.src.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/ppc64le/baseos/os/Packages/s/sg3_utils-libs-1.44-6.el8_10.2.ppc64le.rpm
     repoid: rhel-8-for-ppc64le-baseos-rpms
-    size: 102676
-    checksum: sha256:d18186b1d2b59931edddfee731b27e47d6708d15aec552e320be5bd3320d8e2e
+    size: 102844
+    checksum: sha256:394936ebc87e700b58628143769adb12385cb9eec41ffe4f93cda92049f7f4f8
     name: sg3_utils-libs
-    evr: 1.44-6.el8_10.1
-    sourcerpm: sg3_utils-1.44-6.el8_10.1.src.rpm
+    evr: 1.44-6.el8_10.2
+    sourcerpm: sg3_utils-1.44-6.el8_10.2.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel8/8/ppc64le/baseos/os/Packages/s/shadow-utils-subid-4.6-23.el8_10.ppc64le.rpm
     repoid: rhel-8-for-ppc64le-baseos-rpms
     size: 126388
@@ -1218,10 +1218,10 @@ arches:
     sourcerpm: timedatex-0.5-3.el8.src.rpm
   source: []
   module_metadata:
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/ppc64le/appstream/os/repodata/7373312418e5e3fdd70c635094f6bc29b165800c1f6b4755a491a9e91c9cf612-modules.yaml.gz
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/ppc64le/appstream/os/repodata/a0b9203ac8a91d8ec281cf5bcd74e53c0939dc58c9f0e77136d7b19f6fef4f58-modules.yaml.gz
     repoid: rhel-8-for-ppc64le-appstream-rpms
-    size: 870137
-    checksum: sha256:7373312418e5e3fdd70c635094f6bc29b165800c1f6b4755a491a9e91c9cf612
+    size: 880271
+    checksum: sha256:a0b9203ac8a91d8ec281cf5bcd74e53c0939dc58c9f0e77136d7b19f6fef4f58
 - arch: s390x
   packages:
   - url: https://cdn.redhat.com/content/dist/rhel8/8/s390x/appstream/os/Packages/b/boost-atomic-1.66.0-13.el8.s390x.rpm
@@ -1798,20 +1798,20 @@ arches:
     name: selinux-policy-targeted
     evr: 3.14.3-139.el8_10.2
     sourcerpm: selinux-policy-3.14.3-139.el8_10.2.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/s390x/baseos/os/Packages/s/sg3_utils-1.44-6.el8_10.1.s390x.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/s390x/baseos/os/Packages/s/sg3_utils-1.44-6.el8_10.2.s390x.rpm
     repoid: rhel-8-for-s390x-baseos-rpms
-    size: 896936
-    checksum: sha256:44d1e5bc31f768c551cb72395d6dc6661ee635b44e26a4c2288cb21905cb4d2e
+    size: 897672
+    checksum: sha256:80821921fca3efe2a2cf1acefdf8db728454451404b77f8c77ddfafd270823d8
     name: sg3_utils
-    evr: 1.44-6.el8_10.1
-    sourcerpm: sg3_utils-1.44-6.el8_10.1.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/s390x/baseos/os/Packages/s/sg3_utils-libs-1.44-6.el8_10.1.s390x.rpm
+    evr: 1.44-6.el8_10.2
+    sourcerpm: sg3_utils-1.44-6.el8_10.2.src.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/s390x/baseos/os/Packages/s/sg3_utils-libs-1.44-6.el8_10.2.s390x.rpm
     repoid: rhel-8-for-s390x-baseos-rpms
-    size: 93920
-    checksum: sha256:5119f2e36bf129ad6713e6bfd8f15479f2f26ba01051b16ecd84e6a955da6e71
+    size: 94204
+    checksum: sha256:b5c527094aee10a80407a2514e198a838fb758929af055c753b71f3379670c07
     name: sg3_utils-libs
-    evr: 1.44-6.el8_10.1
-    sourcerpm: sg3_utils-1.44-6.el8_10.1.src.rpm
+    evr: 1.44-6.el8_10.2
+    sourcerpm: sg3_utils-1.44-6.el8_10.2.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel8/8/s390x/baseos/os/Packages/s/shadow-utils-subid-4.6-23.el8_10.s390x.rpm
     repoid: rhel-8-for-s390x-baseos-rpms
     size: 111904
@@ -1828,10 +1828,10 @@ arches:
     sourcerpm: timedatex-0.5-3.el8.src.rpm
   source: []
   module_metadata:
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/s390x/appstream/os/repodata/c5f05118b99212388ac01e283cf638bbc17f28901ab767fd43f254078edff45e-modules.yaml.gz
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/s390x/appstream/os/repodata/674866acbefbe41b69963ff0a515abb21f0e4ad58a522069e839034c5c1b3807-modules.yaml.gz
     repoid: rhel-8-for-s390x-appstream-rpms
-    size: 872208
-    checksum: sha256:c5f05118b99212388ac01e283cf638bbc17f28901ab767fd43f254078edff45e
+    size: 882381
+    checksum: sha256:674866acbefbe41b69963ff0a515abb21f0e4ad58a522069e839034c5c1b3807
 - arch: x86_64
   packages:
   - url: https://cdn.redhat.com/content/dist/rhel8/8/x86_64/appstream/os/Packages/b/boost-atomic-1.66.0-13.el8.x86_64.rpm
@@ -2450,20 +2450,20 @@ arches:
     name: selinux-policy-targeted
     evr: 3.14.3-139.el8_10.2
     sourcerpm: selinux-policy-3.14.3-139.el8_10.2.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/x86_64/baseos/os/Packages/s/sg3_utils-1.44-6.el8_10.1.x86_64.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/x86_64/baseos/os/Packages/s/sg3_utils-1.44-6.el8_10.2.x86_64.rpm
     repoid: rhel-8-for-x86_64-baseos-rpms
-    size: 937744
-    checksum: sha256:c6a7945b9f5b944b8d6d403259e0f53d3d611c91b5b944c101ee4c945a66dd3c
+    size: 938688
+    checksum: sha256:e5e053f12febb44db2c0df00d03fa55266adcfb8f11a26e3d668bade97c439ab
     name: sg3_utils
-    evr: 1.44-6.el8_10.1
-    sourcerpm: sg3_utils-1.44-6.el8_10.1.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/x86_64/baseos/os/Packages/s/sg3_utils-libs-1.44-6.el8_10.1.x86_64.rpm
+    evr: 1.44-6.el8_10.2
+    sourcerpm: sg3_utils-1.44-6.el8_10.2.src.rpm
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/x86_64/baseos/os/Packages/s/sg3_utils-libs-1.44-6.el8_10.2.x86_64.rpm
     repoid: rhel-8-for-x86_64-baseos-rpms
-    size: 100808
-    checksum: sha256:6323ad210f02dc6bc39f5a9023f589089dea8b3b0dd98150b5e5148206f2bcf7
+    size: 100900
+    checksum: sha256:c64e1f29477e6fea7a2c613a010850b098210370f9df8729a68251d37b509f8c
     name: sg3_utils-libs
-    evr: 1.44-6.el8_10.1
-    sourcerpm: sg3_utils-1.44-6.el8_10.1.src.rpm
+    evr: 1.44-6.el8_10.2
+    sourcerpm: sg3_utils-1.44-6.el8_10.2.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel8/8/x86_64/baseos/os/Packages/s/shadow-utils-subid-4.6-23.el8_10.x86_64.rpm
     repoid: rhel-8-for-x86_64-baseos-rpms
     size: 115092
@@ -2480,7 +2480,7 @@ arches:
     sourcerpm: timedatex-0.5-3.el8.src.rpm
   source: []
   module_metadata:
-  - url: https://cdn.redhat.com/content/dist/rhel8/8/x86_64/appstream/os/repodata/996d8e53550a1c2a2145422166dba39cb65337e7a517efb5830d79dfd647b8fe-modules.yaml.gz
+  - url: https://cdn.redhat.com/content/dist/rhel8/8/x86_64/appstream/os/repodata/4f1f338171e496281639a79b7ee24b6efd7ccbd6945e3126b14e20cd529a8f8c-modules.yaml.gz
     repoid: rhel-8-for-x86_64-appstream-rpms
-    size: 897074
-    checksum: sha256:996d8e53550a1c2a2145422166dba39cb65337e7a517efb5830d79dfd647b8fe
+    size: 908372
+    checksum: sha256:4f1f338171e496281639a79b7ee24b6efd7ccbd6945e3126b14e20cd529a8f8c

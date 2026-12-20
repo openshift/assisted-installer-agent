@@ -24,7 +24,39 @@ const (
 const (
 	PCI_VENDOR_ASPEED      = "1a03"
 	PCI_DEVICE_ASPEED_2000 = "2000"
+
+	// Emulated graphics cards that hypervisors give virtual machines for
+	// their console (QEMU/KVM, including KubeVirt, VMware and Hyper-V)
+	PCI_VENDOR_QEMU            = "1234"
+	PCI_DEVICE_QEMU_VGA        = "1111" // standard VGA and bochs-display
+	PCI_VENDOR_VIRTIO          = "1af4"
+	PCI_DEVICE_VIRTIO_GPU      = "1050"
+	PCI_VENDOR_REDHAT          = "1b36"
+	PCI_DEVICE_REDHAT_QXL      = "0100"
+	PCI_VENDOR_VMWARE          = "15ad"
+	PCI_DEVICE_VMWARE_SVGA2    = "0405"
+	PCI_VENDOR_MICROSOFT       = "1414"
+	PCI_DEVICE_HYPERV_VIRT_VGA = "5353"
 )
+
+// Display devices that are never GPUs, whatever the GPU configuration says
+var excludedDevices = [][2]string{
+	{PCI_VENDOR_ASPEED, PCI_DEVICE_ASPEED_2000},
+	{PCI_VENDOR_QEMU, PCI_DEVICE_QEMU_VGA},
+	{PCI_VENDOR_VIRTIO, PCI_DEVICE_VIRTIO_GPU},
+	{PCI_VENDOR_REDHAT, PCI_DEVICE_REDHAT_QXL},
+	{PCI_VENDOR_VMWARE, PCI_DEVICE_VMWARE_SVGA2},
+	{PCI_VENDOR_MICROSOFT, PCI_DEVICE_HYPERV_VIRT_VGA},
+}
+
+func isExcludedDevice(vendorID, deviceID string) bool {
+	for _, excluded := range excludedDevices {
+		if vendorID == excluded[0] && deviceID == excluded[1] {
+			return true
+		}
+	}
+	return false
+}
 
 type GPUConfig struct {
 	Classes []string
@@ -129,7 +161,7 @@ func GetGPUs(inventoryConfig *config.InventoryConfig, dependencies util.IDepende
 	}
 
 	for _, device := range pciInfo.Devices {
-		if device.Vendor.ID == PCI_VENDOR_ASPEED && device.Product.ID == PCI_DEVICE_ASPEED_2000 {
+		if isExcludedDevice(device.Vendor.ID, device.Product.ID) {
 			continue
 		}
 

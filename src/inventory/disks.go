@@ -489,9 +489,11 @@ func (d *disks) getDisks() []*models.Disk {
 		return ret
 	}
 
+	ordinaryDisks := false
 	if disks := d.getApplianceDisks(blockInfo.Disks); len(disks) != 0 {
 		ret = disks
 	} else {
+		ordinaryDisks = true
 		diskPath2diskWWN := d.getDisksWWNs()
 
 		for diskIndex, disk := range blockInfo.Disks {
@@ -545,14 +547,6 @@ func (d *disks) getDisks() []*models.Disk {
 				}
 			}
 
-			rec.ID = rec.Path
-
-			if rec.ByID != "" {
-				rec.ID = rec.ByID
-			} else if rec.ByPath != "" {
-				rec.ID = rec.ByPath
-			}
-
 			ret = append(ret, &rec)
 		}
 	}
@@ -568,6 +562,21 @@ func (d *disks) getDisks() []*models.Disk {
 		disk.ByPaths = byPathsMap[disk.Path]
 		if disk.ByPath == "" && len(disk.ByPaths) > 0 {
 			disk.ByPath = disk.ByPaths[0]
+		}
+	}
+
+	// Compute the disk ID only after by-path aliases have been assigned, so it reflects
+	// a ByPath selected via the /dev/disk/by-path scan fallback above. ByID keeps
+	// precedence over ByPath, which stays ahead of the raw path. Appliance disks keep
+	// an empty ID, as before.
+	if ordinaryDisks {
+		for _, disk := range ret {
+			disk.ID = disk.Path
+			if disk.ByID != "" {
+				disk.ID = disk.ByID
+			} else if disk.ByPath != "" {
+				disk.ID = disk.ByPath
+			}
 		}
 	}
 

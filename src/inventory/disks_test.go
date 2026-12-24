@@ -747,6 +747,52 @@ var _ = Describe("Disks test", func() {
 		Expect(ret[0].ByID).To(Equal(filepath.Join(devDiskByIdLocation, wwnID)))
 	})
 
+	It("Ordinary disk ID reflects the by-path fallback when by-id is missing", func() {
+		// ghw reports an unknown bus path and there is no by-id entry, so both ByPath
+		// and the disk ID must come from the /dev/disk/by-path scan fallback.
+		const (
+			devPath    = "/dev/sdb"
+			byPathDir  = "/dev/disk/by-path"
+			byPathLink = "/dev/disk/by-path/pci-0000:46:00.0-ata-2.0"
+		)
+
+		disk := &ghw.Disk{
+			Name:                   "sdb",
+			SizeBytes:              480103981056,
+			DriveType:              ghw.DRIVE_TYPE_SSD,
+			BusPath:                "unknown", // udev ID_PATH is missing for the SATA disk during discovery
+			Vendor:                 "ATA",
+			Model:                  "SAMSUNG MZ7L3480",
+			SerialNumber:           "S6budgetserial",
+			WWN:                    "",
+			PhysicalBlockSizeBytes: 512,
+			StorageController:      ghw.STORAGE_CONTROLLER_SCSI,
+		}
+
+		mockGetWWNCallForSuccess(dependencies, map[string]string{})
+		mockFetchDisks(dependencies, nil, disk)
+		mockGetPathFromDev(dependencies, disk.Name, "")
+		mockGetHctl(dependencies, disk.Name, "error")
+		mockGetBootable(dependencies, devPath, false, "")
+		mockNoUUID(dependencies, devPath)
+		mockReadDir(dependencies, fmt.Sprintf("/sys/block/%s/holders", disk.Name), "")
+		dependencies.On("ReadFile", fmt.Sprintf("/sys/block/%s/hidden", disk.Name)).Return([]byte("0\n"), nil)
+
+		matchInfo := &MockFileInfo{}
+		matchInfo.On("Mode").Return(os.ModeSymlink).Once()
+		matchInfo.On("Name").Return("pci-0000:46:00.0-ata-2.0").Once()
+		mockReadDir(dependencies, byPathDir, "", matchInfo)
+
+		dependencies.On("EvalSymlinks", byPathLink).Return("../../sdb", nil).Once()
+		dependencies.On("Abs", "../../sdb").Return(devPath, nil).Once()
+
+		ret := GetDisks(&config.InventoryConfig{}, dependencies)
+		Expect(ret).To(HaveLen(1))
+		Expect(ret[0].ByID).To(Equal(""))
+		Expect(ret[0].ByPath).To(Equal(byPathLink))
+		Expect(ret[0].ID).To(Equal(byPathLink))
+	})
+
 	It("collects every by-path alias for a device", func() {
 		const devPath = "/dev/sdb"
 		aliases := []string{

@@ -5718,6 +5718,64 @@ func init() {
         }
       }
     },
+    "/v2/offline-openshift-versions": {
+      "get": {
+        "security": [
+          {
+            "userAuth": [
+              "admin",
+              "read-only-admin",
+              "user"
+            ]
+          }
+        ],
+        "description": "Retrieves the list of OpenShift supported offline versions.",
+        "tags": [
+          "versions"
+        ],
+        "operationId": "v2ListSupportedOfflineOpenshiftVersions",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Retrieves only the versions that contain the specified substring in their display name.",
+            "name": "version",
+            "in": "query"
+          },
+          {
+            "type": "boolean",
+            "description": "If true, returns only the latest version for each minor.",
+            "name": "only_latest",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "schema": {
+              "$ref": "#/definitions/openshift-versions"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/error"
+            }
+          },
+          "500": {
+            "description": "Error.",
+            "schema": {
+              "$ref": "#/definitions/error"
+            }
+          },
+          "503": {
+            "description": "Unavailable.",
+            "schema": {
+              "$ref": "#/definitions/error"
+            }
+          }
+        }
+      }
+    },
     "/v2/openshift-versions": {
       "get": {
         "security": [
@@ -6717,7 +6775,7 @@ func init() {
           "type": "string"
         },
         "https_proxy": {
-          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
+          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e or https://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
           "type": "string",
           "x-go-custom-tag": "gorm:\"column:https_proxy\""
         },
@@ -6889,6 +6947,10 @@ func init() {
         "org_soft_timeouts_enabled": {
           "description": "Indication if organization soft timeouts is enabled for the cluster.",
           "type": "boolean"
+        },
+        "os_stream": {
+          "description": "The OS stream to use for this cluster (e.g. rhel-9, rhel-10). If unset, the default OS stream for the OpenShift version is used.",
+          "type": "string"
         },
         "platform": {
           "$ref": "#/definitions/platform"
@@ -7092,7 +7154,7 @@ func init() {
           "x-nullable": true
         },
         "https_proxy": {
-          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
+          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e or https://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
           "type": "string",
           "x-nullable": true
         },
@@ -7184,6 +7246,10 @@ func init() {
           "items": {
             "$ref": "#/definitions/bundle-create-params"
           }
+        },
+        "os_stream": {
+          "description": "The OS stream to use for this cluster (e.g. rhel-9, rhel-10). If unset, the default OS stream for the OpenShift version is used.",
+          "type": "string"
         },
         "platform": {
           "x-nullable": true,
@@ -7801,6 +7867,13 @@ func init() {
           "description": "by-path is the shortest physical path to the device",
           "type": "string"
         },
+        "by_paths": {
+          "description": "All by-path links that resolve to the device",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "drive_type": {
           "$ref": "#/definitions/drive_type"
         },
@@ -8344,6 +8417,11 @@ func init() {
             "Disabled"
           ]
         },
+        "mac_address": {
+          "description": "The MAC address identifying the host for MAC-based fencing credentials.",
+          "type": "string",
+          "x-nullable": true
+        },
         "password": {
           "description": "The password to connect to the host's BMC.",
           "type": "string"
@@ -8863,6 +8941,10 @@ func init() {
     "host-type-hardware-requirements-wrapper": {
       "type": "object",
       "properties": {
+        "arbiter": {
+          "description": "Requirements towards an arbiter node",
+          "$ref": "#/definitions/host-type-hardware-requirements"
+        },
         "master": {
           "description": "Requirements towards a master node",
           "$ref": "#/definitions/host-type-hardware-requirements"
@@ -9343,6 +9425,10 @@ func init() {
         "org_id": {
           "type": "string"
         },
+        "os_stream": {
+          "description": "The OS stream to use for this infra-env (e.g. rhel-9, rhel-10). If unset, inherits from the associated cluster or uses the default OS stream.",
+          "type": "string"
+        },
         "proxy": {
           "$ref": "#/definitions/proxy"
         },
@@ -9456,6 +9542,10 @@ func init() {
           "description": "Version of the OpenShift cluster (used to infer the RHCOS version - temporary until generic logic implemented).",
           "type": "string"
         },
+        "os_stream": {
+          "description": "The OS stream to use for this infra-env (e.g. rhel-9, rhel-10). If unset, inherits from the associated cluster or uses the default OS stream.",
+          "type": "string"
+        },
         "proxy": {
           "$ref": "#/definitions/proxy"
         },
@@ -9525,6 +9615,11 @@ func init() {
         },
         "openshift_version": {
           "description": "Version of the OS image",
+          "type": "string",
+          "x-nullable": true
+        },
+        "os_stream": {
+          "description": "The OS stream to use for this infra-env (e.g. rhel-9, rhel-10). If unset, inherits from the associated cluster or uses the default OS stream.",
           "type": "string",
           "x-nullable": true
         },
@@ -10605,10 +10700,27 @@ func init() {
           ],
           "x-go-custom-tag": "gorm:\"default:'x86_64'\""
         },
+        "default_os_stream": {
+          "description": "Whether this OS image is the default stream for its OpenShift version and CPU architecture.",
+          "type": "boolean",
+          "x-nullable": true
+        },
         "openshift_version": {
           "description": "Version of the operating system image",
           "type": "string",
           "example": "4.12"
+        },
+        "os_stream": {
+          "description": "The OS stream of this image (e.g. rhel-9, rhel-10).",
+          "type": "string",
+          "x-nullable": true
+        },
+        "type": {
+          "description": "The type of the image. If set to 'disconnected-iso' tags the image as a disconnected ISO image.",
+          "type": "string",
+          "enum": [
+            "disconnected-iso"
+          ]
         },
         "url": {
           "description": "The base OS image used for the discovery iso.",
@@ -10718,7 +10830,7 @@ func init() {
           "x-nullable": true
         },
         "https_proxy": {
-          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
+          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e or https://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
           "type": "string",
           "x-go-custom-tag": "gorm:\"column:https_proxy\"",
           "x-nullable": true
@@ -11301,7 +11413,7 @@ func init() {
           "x-nullable": true
         },
         "https_proxy": {
-          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
+          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e or https://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
           "type": "string",
           "x-nullable": true
         },
@@ -11393,6 +11505,11 @@ func init() {
           "items": {
             "$ref": "#/definitions/bundle-create-params"
           }
+        },
+        "os_stream": {
+          "description": "The OS stream to use for this cluster (e.g. rhel-9, rhel-10). If unset, the default OS stream for the OpenShift version is used.",
+          "type": "string",
+          "x-nullable": true
         },
         "platform": {
           "$ref": "#/definitions/platform"
@@ -17366,6 +17483,64 @@ func init() {
         }
       }
     },
+    "/v2/offline-openshift-versions": {
+      "get": {
+        "security": [
+          {
+            "userAuth": [
+              "admin",
+              "read-only-admin",
+              "user"
+            ]
+          }
+        ],
+        "description": "Retrieves the list of OpenShift supported offline versions.",
+        "tags": [
+          "versions"
+        ],
+        "operationId": "v2ListSupportedOfflineOpenshiftVersions",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Retrieves only the versions that contain the specified substring in their display name.",
+            "name": "version",
+            "in": "query"
+          },
+          {
+            "type": "boolean",
+            "description": "If true, returns only the latest version for each minor.",
+            "name": "only_latest",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "schema": {
+              "$ref": "#/definitions/openshift-versions"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/error"
+            }
+          },
+          "500": {
+            "description": "Error.",
+            "schema": {
+              "$ref": "#/definitions/error"
+            }
+          },
+          "503": {
+            "description": "Unavailable.",
+            "schema": {
+              "$ref": "#/definitions/error"
+            }
+          }
+        }
+      }
+    },
     "/v2/openshift-versions": {
       "get": {
         "security": [
@@ -18510,7 +18685,7 @@ func init() {
           "type": "string"
         },
         "https_proxy": {
-          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
+          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e or https://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
           "type": "string",
           "x-go-custom-tag": "gorm:\"column:https_proxy\""
         },
@@ -18682,6 +18857,10 @@ func init() {
         "org_soft_timeouts_enabled": {
           "description": "Indication if organization soft timeouts is enabled for the cluster.",
           "type": "boolean"
+        },
+        "os_stream": {
+          "description": "The OS stream to use for this cluster (e.g. rhel-9, rhel-10). If unset, the default OS stream for the OpenShift version is used.",
+          "type": "string"
         },
         "platform": {
           "$ref": "#/definitions/platform"
@@ -18885,7 +19064,7 @@ func init() {
           "x-nullable": true
         },
         "https_proxy": {
-          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
+          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e or https://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
           "type": "string",
           "x-nullable": true
         },
@@ -18977,6 +19156,10 @@ func init() {
           "items": {
             "$ref": "#/definitions/bundle-create-params"
           }
+        },
+        "os_stream": {
+          "description": "The OS stream to use for this cluster (e.g. rhel-9, rhel-10). If unset, the default OS stream for the OpenShift version is used.",
+          "type": "string"
         },
         "platform": {
           "x-nullable": true,
@@ -19594,6 +19777,13 @@ func init() {
           "description": "by-path is the shortest physical path to the device",
           "type": "string"
         },
+        "by_paths": {
+          "description": "All by-path links that resolve to the device",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "drive_type": {
           "$ref": "#/definitions/drive_type"
         },
@@ -20103,6 +20293,11 @@ func init() {
             "Enabled",
             "Disabled"
           ]
+        },
+        "mac_address": {
+          "description": "The MAC address identifying the host for MAC-based fencing credentials.",
+          "type": "string",
+          "x-nullable": true
         },
         "password": {
           "description": "The password to connect to the host's BMC.",
@@ -20623,6 +20818,10 @@ func init() {
     "host-type-hardware-requirements-wrapper": {
       "type": "object",
       "properties": {
+        "arbiter": {
+          "description": "Requirements towards an arbiter node",
+          "$ref": "#/definitions/host-type-hardware-requirements"
+        },
         "master": {
           "description": "Requirements towards a master node",
           "$ref": "#/definitions/host-type-hardware-requirements"
@@ -21105,6 +21304,10 @@ func init() {
         "org_id": {
           "type": "string"
         },
+        "os_stream": {
+          "description": "The OS stream to use for this infra-env (e.g. rhel-9, rhel-10). If unset, inherits from the associated cluster or uses the default OS stream.",
+          "type": "string"
+        },
         "proxy": {
           "$ref": "#/definitions/proxy"
         },
@@ -21220,6 +21423,10 @@ func init() {
           "description": "Version of the OpenShift cluster (used to infer the RHCOS version - temporary until generic logic implemented).",
           "type": "string"
         },
+        "os_stream": {
+          "description": "The OS stream to use for this infra-env (e.g. rhel-9, rhel-10). If unset, inherits from the associated cluster or uses the default OS stream.",
+          "type": "string"
+        },
         "proxy": {
           "$ref": "#/definitions/proxy"
         },
@@ -21290,6 +21497,11 @@ func init() {
         },
         "openshift_version": {
           "description": "Version of the OS image",
+          "type": "string",
+          "x-nullable": true
+        },
+        "os_stream": {
+          "description": "The OS stream to use for this infra-env (e.g. rhel-9, rhel-10). If unset, inherits from the associated cluster or uses the default OS stream.",
           "type": "string",
           "x-nullable": true
         },
@@ -22355,10 +22567,27 @@ func init() {
           ],
           "x-go-custom-tag": "gorm:\"default:'x86_64'\""
         },
+        "default_os_stream": {
+          "description": "Whether this OS image is the default stream for its OpenShift version and CPU architecture.",
+          "type": "boolean",
+          "x-nullable": true
+        },
         "openshift_version": {
           "description": "Version of the operating system image",
           "type": "string",
           "example": "4.12"
+        },
+        "os_stream": {
+          "description": "The OS stream of this image (e.g. rhel-9, rhel-10).",
+          "type": "string",
+          "x-nullable": true
+        },
+        "type": {
+          "description": "The type of the image. If set to 'disconnected-iso' tags the image as a disconnected ISO image.",
+          "type": "string",
+          "enum": [
+            "disconnected-iso"
+          ]
         },
         "url": {
           "description": "The base OS image used for the discovery iso.",
@@ -22468,7 +22697,7 @@ func init() {
           "x-nullable": true
         },
         "https_proxy": {
-          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
+          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e or https://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
           "type": "string",
           "x-go-custom-tag": "gorm:\"column:https_proxy\"",
           "x-nullable": true
@@ -23025,7 +23254,7 @@ func init() {
           "x-nullable": true
         },
         "https_proxy": {
-          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
+          "description": "A proxy URL to use for creating HTTPS connections outside the cluster.\nhttp://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e or https://\\\u003cusername\\\u003e:\\\u003cpswd\\\u003e@\\\u003cip\\\u003e:\\\u003cport\\\u003e\n",
           "type": "string",
           "x-nullable": true
         },
@@ -23117,6 +23346,11 @@ func init() {
           "items": {
             "$ref": "#/definitions/bundle-create-params"
           }
+        },
+        "os_stream": {
+          "description": "The OS stream to use for this cluster (e.g. rhel-9, rhel-10). If unset, the default OS stream for the OpenShift version is used.",
+          "type": "string",
+          "x-nullable": true
         },
         "platform": {
           "$ref": "#/definitions/platform"

@@ -155,6 +155,28 @@ var (
 			ID:   "1a03",
 		},
 	}
+	// The emulated graphics card that KubeVirt attaches to a VM for its VNC
+	// console. QEMU's vendor ID is not in pci.ids, so ghw names it "unknown".
+	card7 = ghw.PCIDevice{
+		Address: "0000:00:01.0",
+		Class: &pcidb.Class{
+			ID:   "03",
+			Name: "Display controller",
+		},
+		Subclass: &pcidb.Subclass{
+			ID:   "80",
+			Name: "Display controller",
+		},
+		Product: &pcidb.Product{
+			VendorID: "1234",
+			ID:       "1111",
+			Name:     "unknown",
+		},
+		Vendor: &pcidb.Vendor{
+			Name: "unknown",
+			ID:   "1234",
+		},
+	}
 
 	gpu1 = models.Gpu{
 		Address:  "0000:00:02.0",
@@ -223,6 +245,35 @@ var _ = Describe("GPUs information discovery", func() {
 
 		Expect(gpus).ToNot(BeNil())
 		Expect(gpus).To(ConsistOf(&gpu1, &gpu2, &gpu3, &gpu4))
+	})
+
+	DescribeTable("should exclude the emulated graphics cards of virtual machines",
+		func(vendorID, deviceID, subclassID, name string) {
+			device := card7
+			device.Subclass = &pcidb.Subclass{ID: subclassID}
+			device.Vendor = &pcidb.Vendor{ID: vendorID, Name: "unknown"}
+			device.Product = &pcidb.Product{VendorID: vendorID, ID: deviceID, Name: name}
+			dependencies.On("PCI").Return(&ghw.PCIInfo{Devices: []*ghw.PCIDevice{&device}}, nil).Once()
+
+			gpus := GetGPUs(inventoryConfig, dependencies)
+
+			Expect(gpus).ToNot(BeNil())
+			Expect(gpus).To(BeEmpty())
+		},
+		Entry("QEMU bochs-display, the KubeVirt default", "1234", "1111", "80", "unknown"),
+		Entry("QEMU standard VGA", "1234", "1111", "00", "unknown"),
+		Entry("virtio-gpu", "1af4", "1050", "00", "Virtio 1.0 GPU"),
+		Entry("QXL", "1b36", "0100", "00", "QXL paravirtual graphic card"),
+		Entry("VMware SVGA II", "15ad", "0405", "00", "SVGA II Adapter"),
+		Entry("Hyper-V virtual VGA", "1414", "5353", "00", "Hyper-V virtual VGA"),
+	)
+
+	It("should still report a GPU passed through to a virtual machine", func() {
+		dependencies.On("PCI").Return(&ghw.PCIInfo{Devices: []*ghw.PCIDevice{&card7, &card2}}, nil).Once()
+
+		gpus := GetGPUs(inventoryConfig, dependencies)
+
+		Expect(gpus).To(ConsistOf(&gpu2))
 	})
 
 	It("should exclude ASPEED from GPU information", func() {
